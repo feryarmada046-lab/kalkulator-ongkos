@@ -1,0 +1,84 @@
+from pathlib import Path
+
+html = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Ongkir</title>
+<style>
+  :root { --blue:#1359a8; --light:#f1f6fc; --dark:#17324d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial,Helvetica,sans-serif; background:linear-gradient(135deg,#eaf3ff,#f8fbff); color:var(--dark); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .card { width:100%; max-width:480px; background:white; padding:28px; border-radius:18px; box-shadow:0 12px 35px #16395b20; }
+  h1 { margin:0 0 8px; color:var(--blue); text-align:center; }
+  .subtitle { text-align:center; color:#66788a; margin-bottom:24px; }
+  label { display:block; font-weight:bold; margin:16px 0 7px; }
+  input { width:100%; padding:12px 14px; border:1px solid #cbd8e6; border-radius:9px; font-size:16px; }
+  button { width:100%; margin-top:20px; padding:13px; border:0; border-radius:10px; color:white; background:var(--blue); font-size:17px; font-weight:bold; cursor:pointer; }
+  button:hover { background:#0d4789; }
+  .result { margin-top:20px; padding:18px; background:var(--light); border-radius:12px; text-align:center; }
+  .result small { display:block; color:#64788c; margin-bottom:6px; }
+  #total { font-size:30px; font-weight:bold; color:var(--blue); }
+  details { margin-top:22px; border-top:1px solid #e1e8f0; padding-top:15px; }
+  summary { cursor:pointer; font-weight:bold; }
+  .note { font-size:13px; color:#687b8e; line-height:1.5; margin-top:14px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>KALKULATOR ONGKIR</h1>
+  <div class="subtitle">Hitung biaya pengantaran berdasarkan jarak</div>
+
+  <label for="distance">Jarak pengantaran (km)</label>
+  <input id="distance" type="number" min="0" step="0.1" placeholder="Masukkan jarak dalam km">
+
+  <button onclick="calculate()">HITUNG ONGKIR</button>
+
+  <div class="result" aria-live="polite">
+    <small>Total biaya pengantaran</small>
+    <div id="total">Rp10.000</div>
+    <div id="detail" class="note">Tarif dasar untuk jarak sampai 3 km</div>
+  </div>
+
+  <details>
+    <summary>Pengaturan tarif (bisa diedit)</summary>
+    <label for="baseFare">Tarif dasar (Rp)</label>
+    <input id="baseFare" type="number" min="0" value="10000">
+    <label for="baseKm">Tarif dasar berlaku sampai (km)</label>
+    <input id="baseKm" type="number" min="0" step="0.1" value="3">
+    <label for="extraRate">Tambahan per km di atas tarif dasar (Rp)</label>
+    <input id="extraRate" type="number" min="0" value="3200">
+    <p class="note">Perhitungan tambahan dibulatkan ke atas per km. Contoh: jarak 4,2 km dihitung 2 km tambahan jika tarif dasar sampai 3 km.</p>
+    <button onclick="calculate()">SIMPAN TARIF & HITUNG</button>
+  </details>
+  <p class="note">Tarif awal: Rp10.000 untuk jarak sampai 3 km, lalu tambahan Rp3.200 per km (dibulatkan ke atas). Pengaturan tarif dapat diubah kapan saja.</p>
+</main>
+<script>
+function rupiah(value) {
+  return new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(value);
+}
+function calculate() {
+  const distance = parseFloat(document.getElementById('distance').value);
+  const baseFare = Math.max(0, parseFloat(document.getElementById('baseFare').value) || 0);
+  const baseKm = Math.max(0, parseFloat(document.getElementById('baseKm').value) || 0);
+  const extraRate = Math.max(0, parseFloat(document.getElementById('extraRate').value) || 0);
+  if (!Number.isFinite(distance) || distance < 0) {
+    document.getElementById('detail').textContent = 'Masukkan jarak yang valid.';
+    return;
+  }
+  const extraKm = distance > baseKm ? Math.ceil(distance - baseKm) : 0;
+  const total = baseFare + extraKm * extraRate;
+  document.getElementById('total').textContent = rupiah(total);
+  document.getElementById('detail').textContent = distance.toLocaleString('id-ID') + ' km • ' + extraKm + ' km tambahan • Tarif dasar ' + rupiah(baseFare);
+}
+document.getElementById('distance').addEventListener('input', calculate);
+calculate();
+</script>
+</body>
+</html>
+"""
+
+path = Path("/mnt/data/kalkulator_ongkir.html")
+path.write_text(html, encoding="utf-8")
+print(f"File HTML berhasil dibuat: {path}")
